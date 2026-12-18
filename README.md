@@ -5,7 +5,7 @@
 **Real-time 6-DoF aerodynamic engine in pure C++17.**<br>
 3D Vortex-Ring VLM · 3D Vortex Splats · 2.7 KB AI Viscous Surrogate · Koopman Lookahead
 
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#quick-start)
+[![Build & Benchmark](https://github.com/Losos2838/AeroCore/actions/workflows/ci.yml/badge.svg)](https://github.com/Losos2838/AeroCore/actions/workflows/ci.yml)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)](https://isocpp.org/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-success)](#quick-start)
 [![Tick Rate](https://img.shields.io/badge/1%20CPU%20thread-2%2C980%20Hz%20(0.34%20ms)-brightgreen)](#benchmarks)
