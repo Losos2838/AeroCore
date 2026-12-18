@@ -1,0 +1,49 @@
+# Build directories
+build/
+cpp/build/
+out/
+cmake-build-*/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.sln
+*.vcxproj*
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.db
+*.VC.db
+
+# Compiled binaries & objects
+*.exe
+*.dll
+*.lib
+*.exp
+*.obj
+*.o
+*.a
+*.so
+*.dylib
+*.pdb
+*.ilk
+*.idb
+
+# Unreal Engine generated folders
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.VC.opendb
+
+# MATLAB generated artifacts
+*.asv
+*.mat
+*.mp4
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
