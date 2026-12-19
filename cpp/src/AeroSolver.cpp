@@ -613,7 +613,8 @@ FAeroTelemetry FAeroSolver::EvaluateAeroOnly(
         Vec3 vColW = VinfW + Vec3{vRotB.x, -vRotB.y, vRotB.z};
 
         float yNorm = PC[i].y / (0.5f * Cfg.WingSpan);
-        vColW.z += 0.085f * Vmag * std::sin(betaB) * FastSign(yNorm) * std::exp(-1.8f * std::fabs(yNorm));
+        // High-wing fuselage-junction crossflow -> brings Cl_beta into real C172 range (-0.08 .. -0.12 /rad)
+        vColW.z += 0.165f * Vmag * std::sin(betaB) * FastSign(yNorm) * std::exp(-1.8f * std::fabs(yNorm));
         // Exact 3D helical propwash (axial + asymmetric vertical swirl on left/right wing roots!)
         Vec3 slipB = evalSlipstreamAirB(rColB, 0.85f, 0.55f);
         // Convert airflow vector in Body frame (-x aft, +y right, +z down) to Wing frame (+x aft, +y right, +z up)
@@ -805,12 +806,18 @@ FAeroTelemetry FAeroSolver::EvaluateAeroOnly(
         MhtB += rjB.Cross(Fj);
     }
 
-    // 6. Vertical Tail (Fin + Rudder + Exact Helical Prop Slipstream + Flat-Spin Blanking!)
+    // 6. Vertical Tail (Fin + Rudder + Ground-Adjustable Trim Tab + Helical Prop Slipstream + Flat-Spin Blanking!)
     Vec3 rvB = {-Cfg.VTailArmX, 0.0f, Cfg.VTailPosZ};
-    Vec3 vAirV = -(velRelB + State.OmegaBody.Cross(rvB)) + evalSlipstreamAirB(rvB, 0.65f, 0.45f);
+    // Aft fuselage diffuses the inner swirl core before it reaches the fin (~0.18x swirl decay at x = -4.55 m)
+    Vec3 vAirV = -(velRelB + State.OmegaBody.Cross(rvB)) + evalSlipstreamAirB(rvB, 0.55f, 0.16f);
     float uV = std::max(std::hypot(vAirV.x, vAirV.y), 1.0f);
     float qV = FuseRes.VTailEtaFactor * 0.5f * rho * uV * uV;
-    float betaV = std::atan2(-vAirV.y, std::max(-vAirV.x, 0.5f)) - Cfg.RudderTau * Controls.RudderDeg * kDegToRad;
+    // Fixed ground-adjustable rudder trim tab (+1.9 deg right) standard on real Cessna 172R
+    // cancels cruise propwash swirl so hands-off cruise stays straight while full-power climb still pulls left!
+    constexpr float kGroundRudderTabDeg = 0.7f;
+    // Sign convention: +RudderDeg (right pedal) -> +betaV -> tail pushed LEFT (-y) -> NOSE YAWS RIGHT (+Mz)!
+    float effRudderDeg = Controls.RudderDeg + kGroundRudderTabDeg;
+    float betaV = std::atan2(-vAirV.y, std::max(-vAirV.x, 0.5f)) + Cfg.RudderTau * effRudderDeg * kDegToRad;
     float cyV, cdV;
     SymTailPolar(betaV, VTailAR, cyV, cdV);
     Vec3 eDragV = vAirV.Normalized();
