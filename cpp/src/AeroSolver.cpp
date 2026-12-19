@@ -597,7 +597,10 @@ FAeroTelemetry FAeroSolver::EvaluateAeroOnly(
 
     float AIC[kWingRings][kWingRings];
     Vec3 attA[kWingStrips], attB[kWingStrips], attC[kWingStrips], attD[kWingStrips];
-    float Lw = (bEnableVortexSplats && Dt > 0.0f) ? std::max(Uw * Dt, 0.4f) : 60.0f;
+    // Keep attached VLM wake long enough to satisfy the Kutta condition & match 3D lift slope
+    // regardless of tick rate (120 Hz dt = 0.0083s would otherwise truncate wake to 0.4 m!).
+    float Lw = 60.0f;
+    float LwShed = (bEnableVortexSplats && Dt > 0.0f) ? std::max(Uw * Dt, 0.4f) : 60.0f;
     BuildAIC(N0, ew, Lw, AIC, attA, attB, attC, attD);
 
     int pivot[kWingRings];
@@ -837,8 +840,8 @@ FAeroTelemetry FAeroSolver::EvaluateAeroOnly(
 
         for (int p = 0; p < 6 && NumSplats < kMaxSplats; ++p) {
             int idx = order[p];
-            Vec3 newPW = TENode[idx] + ew * (0.5f * Lw);
-            Vec3 newAW = ew * (dG[idx] * Lw);
+            Vec3 newPW = TENode[idx] + ew * (0.5f * LwShed);
+            Vec3 newAW = ew * (dG[idx] * LwShed);
             Vec3 newPB = {-(newPW.x - Cfg.WingCGOffset.x), newPW.y, -(newPW.z - Cfg.WingCGOffset.z)};
             Vec3 newAB = {-newAW.x, newAW.y, -newAW.z};
 
